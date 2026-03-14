@@ -1,0 +1,30 @@
+package eth.likespro.jetbrains.eth.likespro.terminal
+
+class CellGrid(
+    val rowWidth: Int
+) {
+    private val _rows: MutableList<CellRow> = mutableListOf()
+    val rows: List<CellRow> = _rows.toList()
+
+    fun addRow(style: CellStyle = CellStyle.DEFAULT) {
+        _rows.add(CellRow.ofEmptyCells(rowWidth, style))
+    }
+
+    operator fun get(index: Int) = rows[index]
+
+    operator fun set(index: Int, value: CellRow) {
+        _rows[index] = value
+    }
+
+
+    operator fun get(cursor: Cursor) = rows[cursor.position.y][cursor.position.x]
+
+    operator fun get(position: Position) = rows[position.y][position.x]
+
+
+    operator fun set(cursor: Cursor, value: Cell) = set(cursor.position, value)
+
+    operator fun set(position: Position, value: Cell) {
+        rows[position.y][position.x] = value
+    }
+}
