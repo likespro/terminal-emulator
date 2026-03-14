@@ -10,4 +10,9 @@ data class CellStyle(
     val blink: Boolean,
     val reverse: Boolean,
     val hidden: Boolean,
-)
+) {
+    companion object {
+        val DEFAULT
+            get() = CellStyle(Color(0, 0, 0), Color(0, 0, 0), false, false, false, false, false, false)
+    }
+}
