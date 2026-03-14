@@ -1,0 +1,24 @@
+package eth.likespro.jetbrains.eth.likespro.terminal
+
+data class CellRow(
+    private val _cells: MutableList<Cell>,
+    var wrapped: Boolean = false,
+    val wrapping: Boolean = false,
+) {
+    val cells: List<Cell>
+        get() = _cells.toList()
+
+    val width: Int = cells.sumOf { it.width }
+
+    companion object {
+        fun ofEmptyCells(width: Int, style: CellStyle) = CellRow(
+            MutableList(width) { Cell(" ", style, 1) }
+        )
+    }
+
+    operator fun get(index: Int) = cells[index]
+
+    operator fun set(index: Int, value: Cell) {
+        _cells[index] = value
+    }
+}
