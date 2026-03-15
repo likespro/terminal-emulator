@@ -6,8 +6,8 @@ data class CellGrid(
 ) {
     val rows: List<CellRow> = _rows.toList()
 
-    fun addRow(style: CellStyle = CellStyle.DEFAULT) {
-        _rows.add(CellRow.ofEmptyCells(rowWidth, style))
+    fun addRow(atIndex: Int = _rows.size, style: CellStyle = CellStyle.DEFAULT) {
+        _rows.add(atIndex, CellRow.ofEmptyCells(rowWidth, style))
     }
 
     operator fun get(index: Int) = rows[index]
