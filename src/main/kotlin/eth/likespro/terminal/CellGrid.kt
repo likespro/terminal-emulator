@@ -1,9 +1,9 @@
 package eth.likespro.jetbrains.eth.likespro.terminal
 
-class CellGrid(
-    val rowWidth: Int
+data class CellGrid(
+    val rowWidth: Int,
+    private val _rows: MutableList<CellRow> = mutableListOf(),
 ) {
-    private val _rows: MutableList<CellRow> = mutableListOf()
     val rows: List<CellRow> = _rows.toList()
 
     fun addRow(style: CellStyle = CellStyle.DEFAULT) {
@@ -27,4 +27,9 @@ class CellGrid(
     operator fun set(position: Position, value: Cell) {
         rows[position.y][position.x] = value
     }
+
+
+    fun takeLast(n: Int) = this.copy(_rows = _rows.takeLast(n).toMutableList())
+
+    fun dropLast(n: Int) = this.copy(_rows = _rows.dropLast(n).toMutableList())
 }
