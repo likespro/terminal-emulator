@@ -6,17 +6,43 @@ class TerminalBuffer(
 ) {
     var currentCellStyle: CellStyle = CellStyle.DEFAULT
 
-    val cursor: Cursor = Cursor(Position(screenDimensions.width, screenDimensions.height))
+    val cursor: Cursor = Cursor(Position(screenDimensions.width - 1, screenDimensions.height - 1))
 
     val content: CellGrid = CellGrid(rowWidth = screenDimensions.width)
 
     val scrollback: CellGrid
-        get() = content.dropLast(screenDimensions.height).takeLast(scrollbackHeight)
+        get() {
+            val totalRows = content.rows.size
+            val screenStart = maxOf(0, totalRows - screenDimensions.height)
+            val scrollbackStart = maxOf(0, screenStart - scrollbackHeight)
+            return if (scrollbackStart < screenStart) {
+                content.copy(_rows = content.rows.subList(scrollbackStart, screenStart).toMutableList())
+            } else {
+                content.copy(_rows = mutableListOf())
+            }
+        }
 
     val screen: CellGrid
-        get() = content.takeLast(screenDimensions.height)
+        get() {
+            val totalRows = content.rows.size
+            val screenStart = maxOf(0, totalRows - screenDimensions.height)
+            return content.copy(_rows = content.rows.subList(screenStart, totalRows).toMutableList())
+        }
 
     var wrapPending: Boolean = false
+
+    init {
+        // Initialize with one empty row
+        content.addRow()
+    }
+    
+    private fun ensureRowExists(rowIndex: Int) {
+        while (content.rows.size <= rowIndex) {
+            content.addRow()
+            // Update cursor limits as we add rows
+            cursor.positionLimits = Position(screenDimensions.width - 1, content.rows.size - 1)
+        }
+    }
 
 
     fun write(text: String, insertMode: Boolean = true) =
@@ -43,7 +69,12 @@ class TerminalBuffer(
 
     private fun handleLineFeed() {
         wrapPending = false
-        if(cursor.position.y == screenDimensions.height - 1) content.addRow()
+        if(cursor.position.y >= content.rows.size - 1) {
+            content.addRow()
+            // Update cursor limits to allow movement to new row
+            cursor.positionLimits = Position(screenDimensions.width - 1, content.rows.size - 1)
+            cursor.moveDown()
+        }
         else cursor.moveDown()
     }
 
@@ -67,6 +98,7 @@ class TerminalBuffer(
             wrapToNextLine()
         }
 
+        ensureRowExists(cursor.position.y)
         content[cursor] = Cell(char.toString(), currentCellStyle, width = 1)
 
         if(cursor.position.x == screenDimensions.width - 1) {
@@ -80,9 +112,14 @@ class TerminalBuffer(
         content[cursor.position.y].wrapped = true
         cursor.moveToStart()
 
-        if(cursor.position.y == screenDimensions.height - 1) content.addRow()
-        else cursor.moveDown()
+        if(cursor.position.y >= content.rows.size - 1) {
+            content.addRow()
+            // Update cursor limits to allow movement to new row
+            cursor.positionLimits = Position(screenDimensions.width - 1, content.rows.size - 1)
+        }
+        cursor.moveDown()
 
+        ensureRowExists(cursor.position.y)
         content[cursor.position.y].wrapping = true
         wrapPending = false
     }
@@ -105,6 +142,7 @@ class TerminalBuffer(
             wrapToNextLine()
         }
 
+        ensureRowExists(cursor.position.y)
         content[cursor.position.y].insertAt(cursor.position.x, Cell(char.toString(), currentCellStyle, width = 1))
 
         if(cursor.position.x == screenDimensions.width - 1) {
