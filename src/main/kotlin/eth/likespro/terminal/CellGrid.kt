@@ -33,4 +33,8 @@ data class CellGrid(
     fun takeLast(n: Int) = this.copy(_rows = _rows.takeLast(n).toMutableList())
 
     fun dropLast(n: Int) = this.copy(_rows = _rows.dropLast(n).toMutableList())
+
+    fun clear() {
+        _rows.clear()
+    }
 }

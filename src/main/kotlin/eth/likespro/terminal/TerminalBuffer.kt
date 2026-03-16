@@ -226,4 +226,46 @@ class TerminalBuffer(
             row.cells.joinToString("") { it.grapheme }
         }
     }
+
+    // Screen Control Methods
+
+    /**
+     * Insert an empty line at the bottom of the screen
+     * This adds a new empty row to the content, which pushes the screen up
+     */
+    fun insertEmptyLineAtBottom() {
+        content.addRow()
+        // Update cursor limits to allow movement to new row
+        cursor.positionLimits = Position(screenDimensions.width - 1, content.rows.size - 1)
+    }
+
+    /**
+     * Clear the entire screen by replacing all visible screen rows with empty rows
+     */
+    fun clearScreen() {
+        val totalRows = content.rows.size
+        val screenStart = maxOf(0, totalRows - screenDimensions.height)
+
+        // Replace screen rows with empty rows
+        for (i in screenStart until totalRows) {
+            content[i] = CellRow.ofEmptyCells(screenDimensions.width, CellStyle.DEFAULT)
+        }
+    }
+
+    /**
+     * Clear both the screen and scrollback buffer
+     * This resets the terminal to a clean state with just one empty row
+     */
+    fun clearScreenAndScrollback() {
+        // Clear all content and reset to initial state
+        content.clear()
+        content.addRow()
+
+        // Reset cursor to bottom-right
+        cursor.position = Position(screenDimensions.width - 1, screenDimensions.height - 1)
+        cursor.positionLimits = Position(screenDimensions.width - 1, content.rows.size - 1)
+
+        // Clear wrap pending
+        wrapPending = false
+    }
 }
