@@ -11,7 +11,7 @@ data class CellRow(
     val width: Int = cells.sumOf { it.width }
 
     companion object {
-        fun ofEmptyCells(width: Int, style: CellStyle) = CellRow(
+        fun ofEmptyCells(width: Int, style: CellAttributes) = CellRow(
             MutableList(width) { Cell(" ", style, 1) }
         )
     }

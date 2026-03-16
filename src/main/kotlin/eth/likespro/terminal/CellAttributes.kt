@@ -1,6 +1,6 @@
 package eth.likespro.jetbrains.eth.likespro.terminal
 
-data class CellStyle(
+data class CellAttributes(
     val foreground: Color,
     val background: Color,
 
@@ -13,6 +13,6 @@ data class CellStyle(
 ) {
     companion object {
         val DEFAULT
-            get() = CellStyle(Color(0, 0, 0), Color(0, 0, 0), false, false, false, false, false, false)
+            get() = CellAttributes(Color(0, 0, 0), Color(0, 0, 0), false, false, false, false, false, false)
     }
 }

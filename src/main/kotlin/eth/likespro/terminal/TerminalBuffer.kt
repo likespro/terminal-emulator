@@ -4,7 +4,7 @@ class TerminalBuffer(
     val screenDimensions: Dimensions,
     val scrollbackHeight: Int,
 ) {
-    var currentCellStyle: CellStyle = CellStyle.DEFAULT
+    var currentCellAttributes: CellAttributes = CellAttributes.DEFAULT
 
     val cursor: Cursor = Cursor(Position(screenDimensions.width - 1, screenDimensions.height - 1))
 
@@ -30,7 +30,7 @@ class TerminalBuffer(
             
             // Pad with empty rows if we don't have enough
             while (screenRows.size < screenDimensions.height) {
-                screenRows.add(CellRow.ofEmptyCells(screenDimensions.width, CellStyle.DEFAULT))
+                screenRows.add(CellRow.ofEmptyCells(screenDimensions.width, CellAttributes.DEFAULT))
             }
             
             return CellGrid(rowWidth = screenDimensions.width, _rows = screenRows)
@@ -106,7 +106,7 @@ class TerminalBuffer(
         }
 
         ensureRowExists(cursor.position.y)
-        content[cursor] = Cell(char.toString(), currentCellStyle, width = 1)
+        content[cursor] = Cell(char.toString(), currentCellAttributes, width = 1)
 
         if(cursor.position.x == screenDimensions.width - 1) {
             wrapPending = true
@@ -150,7 +150,7 @@ class TerminalBuffer(
         }
 
         ensureRowExists(cursor.position.y)
-        content[cursor.position.y].insertAt(cursor.position.x, Cell(char.toString(), currentCellStyle, width = 1))
+        content[cursor.position.y].insertAt(cursor.position.x, Cell(char.toString(), currentCellAttributes, width = 1))
 
         if(cursor.position.x == screenDimensions.width - 1) {
             wrapPending = true
@@ -170,7 +170,7 @@ class TerminalBuffer(
     fun getCharacterAt(position: Position, fromScrollback: Boolean = false): String? {
         val grid = if (fromScrollback) scrollback else screen
         return if (position.y in grid.rows.indices && position.x in 0 until screenDimensions.width) {
-            grid.rows[position.y].cells.getOrNull(position.x)?.grapheme ?: ""
+            grid.rows[position.y].cells.getOrNull(position.x)?.character ?: ""
         } else {
             null
         }
@@ -182,7 +182,7 @@ class TerminalBuffer(
      * @param fromScrollback If true, position is relative to scrollback; if false, relative to screen
      * @return The cell style at the position, or null if out of bounds
      */
-    fun getAttributesAt(position: Position, fromScrollback: Boolean = false): CellStyle? {
+    fun getAttributesAt(position: Position, fromScrollback: Boolean = false): CellAttributes? {
         val grid = if (fromScrollback) scrollback else screen
         return if (position.y in grid.rows.indices && position.x in 0 until screenDimensions.width) {
             grid.rows[position.y].cells.getOrNull(position.x)?.style
@@ -200,7 +200,7 @@ class TerminalBuffer(
     fun getLineAsString(lineIndex: Int, fromScrollback: Boolean = false): String? {
         val grid = if (fromScrollback) scrollback else screen
         return if (lineIndex in grid.rows.indices) {
-            grid.rows[lineIndex].cells.joinToString("") { it.grapheme }
+            grid.rows[lineIndex].cells.joinToString("") { it.character }
         } else {
             null
         }
@@ -212,7 +212,7 @@ class TerminalBuffer(
      */
     fun getScreenContentAsString(): String {
         return screen.rows.joinToString("\n") { row ->
-            row.cells.joinToString("") { it.grapheme }
+            row.cells.joinToString("") { it.character }
         }
     }
 
@@ -223,7 +223,7 @@ class TerminalBuffer(
     fun getAllContentAsString(): String {
         val allRows = scrollback.rows + screen.rows
         return allRows.joinToString("\n") { row ->
-            row.cells.joinToString("") { it.grapheme }
+            row.cells.joinToString("") { it.character }
         }
     }
 
@@ -248,7 +248,7 @@ class TerminalBuffer(
 
         // Replace screen rows with empty rows
         for (i in screenStart until totalRows) {
-            content[i] = CellRow.ofEmptyCells(screenDimensions.width, CellStyle.DEFAULT)
+            content[i] = CellRow.ofEmptyCells(screenDimensions.width, CellAttributes.DEFAULT)
         }
     }
 

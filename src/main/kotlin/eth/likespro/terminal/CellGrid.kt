@@ -7,7 +7,7 @@ data class CellGrid(
     val rows: List<CellRow>
         get() = _rows
 
-    fun addRow(atIndex: Int = _rows.size, style: CellStyle = CellStyle.DEFAULT) {
+    fun addRow(atIndex: Int = _rows.size, style: CellAttributes = CellAttributes.DEFAULT) {
         _rows.add(atIndex, CellRow.ofEmptyCells(rowWidth, style))
     }
 

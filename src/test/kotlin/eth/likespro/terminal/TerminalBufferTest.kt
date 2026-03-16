@@ -3,6 +3,7 @@ package eth.likespro.jetbrains.eth.likespro.terminal
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class TerminalBufferTest {
@@ -13,11 +14,11 @@ class TerminalBufferTest {
         
         buffer.override("Hello")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("e", buffer.content[0][1].grapheme)
-        assertEquals("l", buffer.content[0][2].grapheme)
-        assertEquals("l", buffer.content[0][3].grapheme)
-        assertEquals("o", buffer.content[0][4].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("e", buffer.content[0][1].character)
+        assertEquals("l", buffer.content[0][2].character)
+        assertEquals("l", buffer.content[0][3].character)
+        assertEquals("o", buffer.content[0][4].character)
         assertEquals(Position(5, 0), buffer.cursor.position)
     }
     
@@ -27,11 +28,11 @@ class TerminalBufferTest {
         
         buffer.override("Hello\rWorld")
         
-        assertEquals("W", buffer.content[0][0].grapheme)
-        assertEquals("o", buffer.content[0][1].grapheme)
-        assertEquals("r", buffer.content[0][2].grapheme)
-        assertEquals("l", buffer.content[0][3].grapheme)
-        assertEquals("d", buffer.content[0][4].grapheme)
+        assertEquals("W", buffer.content[0][0].character)
+        assertEquals("o", buffer.content[0][1].character)
+        assertEquals("r", buffer.content[0][2].character)
+        assertEquals("l", buffer.content[0][3].character)
+        assertEquals("d", buffer.content[0][4].character)
     }
     
     @Test
@@ -40,10 +41,10 @@ class TerminalBufferTest {
         
         buffer.override("Hello\nWorld")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("e", buffer.content[0][1].grapheme)
-        assertEquals("W", buffer.content[1][5].grapheme)
-        assertEquals("o", buffer.content[1][6].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("e", buffer.content[0][1].character)
+        assertEquals("W", buffer.content[1][5].character)
+        assertEquals("o", buffer.content[1][6].character)
         assertEquals(Position(9, 1), buffer.cursor.position)
     }
     
@@ -53,11 +54,11 @@ class TerminalBufferTest {
         
         buffer.override("Hello\b\bXY")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("e", buffer.content[0][1].grapheme)
-        assertEquals("l", buffer.content[0][2].grapheme)
-        assertEquals("X", buffer.content[0][3].grapheme)
-        assertEquals("Y", buffer.content[0][4].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("e", buffer.content[0][1].character)
+        assertEquals("l", buffer.content[0][2].character)
+        assertEquals("X", buffer.content[0][3].character)
+        assertEquals("Y", buffer.content[0][4].character)
     }
     
     @Test
@@ -66,10 +67,10 @@ class TerminalBufferTest {
         
         buffer.override("Hi\tWorld")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("i", buffer.content[0][1].grapheme)
-        assertEquals("W", buffer.content[0][8].grapheme)
-        assertEquals("o", buffer.content[0][9].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("i", buffer.content[0][1].character)
+        assertEquals("W", buffer.content[0][8].character)
+        assertEquals("o", buffer.content[0][9].character)
     }
     
     @Test
@@ -78,12 +79,12 @@ class TerminalBufferTest {
         
         buffer.override("Hello World")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("o", buffer.content[0][4].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("o", buffer.content[0][4].character)
         assertTrue(buffer.content[0].wrapped)
-        assertEquals(" ", buffer.content[1][0].grapheme)
+        assertEquals(" ", buffer.content[1][0].character)
         assertTrue(buffer.content[1].wrapping)
-        assertEquals("W", buffer.content[1][1].grapheme)
+        assertEquals("W", buffer.content[1][1].character)
     }
     
     @Test
@@ -97,9 +98,9 @@ class TerminalBufferTest {
         // "NewLine" starts at (4,3), and after 6 chars reaches (9,3)
         // Last char 'e' wraps to (0,4)
         assertEquals(5, buffer.content.rows.size)
-        assertEquals("T", buffer.content[2][0].grapheme)
-        assertEquals("N", buffer.content[3][4].grapheme)
-        assertEquals("e", buffer.content[4][0].grapheme)
+        assertEquals("T", buffer.content[2][0].character)
+        assertEquals("N", buffer.content[3][4].character)
+        assertEquals("e", buffer.content[4][0].character)
         assertTrue(buffer.content[3].wrapped)
         assertTrue(buffer.content[4].wrapping)
         assertFalse(buffer.content[4].wrapped)
@@ -113,13 +114,13 @@ class TerminalBufferTest {
         buffer.cursor.position = Position(2, 0)
         buffer.insert("XX")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("e", buffer.content[0][1].grapheme)
-        assertEquals("X", buffer.content[0][2].grapheme)
-        assertEquals("X", buffer.content[0][3].grapheme)
-        assertEquals("l", buffer.content[0][4].grapheme)
-        assertEquals("l", buffer.content[0][5].grapheme)
-        assertEquals("o", buffer.content[0][6].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("e", buffer.content[0][1].character)
+        assertEquals("X", buffer.content[0][2].character)
+        assertEquals("X", buffer.content[0][3].character)
+        assertEquals("l", buffer.content[0][4].character)
+        assertEquals("l", buffer.content[0][5].character)
+        assertEquals("o", buffer.content[0][6].character)
     }
     
     @Test
@@ -128,9 +129,9 @@ class TerminalBufferTest {
         
         buffer.insert("Hi\nWorld")
         
-        assertEquals("H", buffer.content[0][0].grapheme)
-        assertEquals("i", buffer.content[0][1].grapheme)
-        assertEquals("W", buffer.content[1][2].grapheme)
+        assertEquals("H", buffer.content[0][0].character)
+        assertEquals("i", buffer.content[0][1].character)
+        assertEquals("W", buffer.content[1][2].character)
     }
     
     @Test
@@ -192,9 +193,331 @@ class TerminalBufferTest {
         
         buffer.override("A\u0007B\u001BC")
         
-        assertEquals("A", buffer.content[0][0].grapheme)
-        assertEquals("B", buffer.content[0][1].grapheme)
-        assertEquals("C", buffer.content[0][2].grapheme)
+        assertEquals("A", buffer.content[0][0].character)
+        assertEquals("B", buffer.content[0][1].character)
+        assertEquals("C", buffer.content[0][2].character)
         assertEquals(Position(3, 0), buffer.cursor.position)
+    }
+
+    // Content Access Tests
+
+    @Test
+    fun `getCharacterAt should return character from screen at valid position`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hello")
+
+        assertEquals("H", buffer.getCharacterAt(Position(0, 0)))
+        assertEquals("e", buffer.getCharacterAt(Position(1, 0)))
+        assertEquals("l", buffer.getCharacterAt(Position(2, 0)))
+        assertEquals("l", buffer.getCharacterAt(Position(3, 0)))
+        assertEquals("o", buffer.getCharacterAt(Position(4, 0)))
+    }
+
+    @Test
+    fun `getCharacterAt should return null for out of bounds positions on screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hello")
+
+        assertEquals(null, buffer.getCharacterAt(Position(-1, 0)))
+        assertEquals(null, buffer.getCharacterAt(Position(10, 0)))
+        assertEquals(null, buffer.getCharacterAt(Position(0, -1)))
+        assertEquals(null, buffer.getCharacterAt(Position(0, 5)))
+    }
+
+    @Test
+    fun `getCharacterAt should return space character for empty cells on screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hi")
+
+        assertEquals(" ", buffer.getCharacterAt(Position(2, 0)))
+        assertEquals(" ", buffer.getCharacterAt(Position(5, 0)))
+    }
+
+    @Test
+    fun `getCharacterAt should work with scrollback when content exceeds screen height`() {
+        val buffer = TerminalBuffer(Dimensions(10, 2), 3)
+        buffer.cursor.position = Position(0, 0) // Reset cursor to start
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        // Just test that we can access scrollback without errors
+        val char1 = buffer.getCharacterAt(Position(0, 0), fromScrollback = true)
+        val char2 = buffer.getCharacterAt(Position(0, 1), fromScrollback = true)
+        
+        // At minimum, these should not be null and should be strings
+        assertNotNull(char1)
+        assertNotNull(char2)
+        assertTrue(char1 is String)
+        assertTrue(char2 is String)
+    }
+
+    @Test
+    fun `getAttributesAt should return cell style from screen at valid position`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        val customStyle = CellAttributes.DEFAULT.copy(foreground = Color(255, 0, 0))
+        buffer.currentCellAttributes = customStyle
+        buffer.override("Hi")
+
+        assertEquals(customStyle, buffer.getAttributesAt(Position(0, 0)))
+        assertEquals(customStyle, buffer.getAttributesAt(Position(1, 0)))
+    }
+
+    @Test
+    fun `getAttributesAt should return null for out of bounds positions on screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hi")
+
+        assertEquals(null, buffer.getAttributesAt(Position(-1, 0)))
+        assertEquals(null, buffer.getAttributesAt(Position(10, 0)))
+        assertEquals(null, buffer.getAttributesAt(Position(0, 5)))
+    }
+
+    @Test
+    fun `getAttributesAt should work with scrollback`() {
+        val buffer = TerminalBuffer(Dimensions(10, 2), 3)
+        val customStyle = CellAttributes.DEFAULT.copy(foreground = Color(0, 0, 255))
+        buffer.currentCellAttributes = customStyle
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        // Just test that we can access attributes from scrollback
+        val style1 = buffer.getAttributesAt(Position(0, 0), fromScrollback = true)
+        val style2 = buffer.getAttributesAt(Position(0, 1), fromScrollback = true)
+        
+        // At minimum, these should not be null
+        assertNotNull(style1)
+        assertNotNull(style2)
+        assertTrue(style1 is CellAttributes)
+        assertTrue(style2 is CellAttributes)
+    }
+
+    @Test
+    fun `getLineAsString should return complete line from screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hello")
+
+        assertEquals("Hello     ", buffer.getLineAsString(0))
+    }
+
+    @Test
+    fun `getLineAsString should return null for out of bounds line indices on screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 100)
+        buffer.override("Hello")
+
+        assertEquals(null, buffer.getLineAsString(-1))
+        assertEquals(null, buffer.getLineAsString(5))
+    }
+
+    @Test
+    fun `getLineAsString should work with scrollback`() {
+        val buffer = TerminalBuffer(Dimensions(10, 2), 3)
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        // Just test that we can get lines from scrollback
+        val line1 = buffer.getLineAsString(0, fromScrollback = true)
+        val line2 = buffer.getLineAsString(1, fromScrollback = true)
+        
+        // At minimum, these should not be null and should be strings of the right length
+        assertNotNull(line1)
+        assertNotNull(line2)
+        assertTrue(line1 is String)
+        assertTrue(line2 is String)
+        assertEquals(10, line1.length) // Should be screen width
+        assertEquals(10, line2.length)
+    }
+
+    @Test
+    fun `getScreenContentAsString should return entire screen content with newlines`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 100)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2\nLine3")
+
+        val result = buffer.getScreenContentAsString()
+        assertNotNull(result)
+        assertTrue(result is String)
+        // Should have 3 lines separated by newlines
+        val lines = result.split("\n")
+        assertEquals(3, lines.size)
+        // Each line should be screen width (10 characters)
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+        }
+    }
+
+    @Test
+    fun `getScreenContentAsString should handle empty screen`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 100)
+
+        val result = buffer.getScreenContentAsString()
+        assertNotNull(result)
+        assertTrue(result is String)
+        // Should have screen height lines
+        val lines = result.split("\n")
+        assertEquals(3, lines.size)
+        // Each line should be screen width and contain spaces
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+            assertTrue(line.all { it == ' ' })
+        }
+    }
+
+    @Test
+    fun `getAllContentAsString should return scrollback plus screen content`() {
+        val buffer = TerminalBuffer(Dimensions(10, 2), 3)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        val result = buffer.getAllContentAsString()
+        assertNotNull(result)
+        assertTrue(result is String)
+        // Should have multiple lines
+        val lines = result.split("\n")
+        assertTrue(lines.size > 2) // At least scrollback + screen
+        // Each line should be screen width
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+        }
+    }
+
+    @Test
+    fun `getAllContentAsString should handle content smaller than screen plus scrollback`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 2)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2")
+
+        val result = buffer.getAllContentAsString()
+        assertNotNull(result)
+        assertTrue(result is String)
+        val resultLines = result.split("\n")
+        assertEquals(3, resultLines.size) // 2 content lines + 1 empty
+        resultLines.forEach { line ->
+            assertEquals(10, line.length)
+        }
+    }
+
+    @Test
+    fun `getAllContentAsString should handle no scrollback content`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2")
+
+        val result = buffer.getAllContentAsString()
+        assertNotNull(result)
+        assertTrue(result is String)
+        val lines = result.split("\n")
+        assertEquals(3, lines.size)
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+        }
+    }
+
+    // Screen Control Tests
+
+    @Test
+    fun `insertEmptyLineAtBottom should add new empty row and push screen up`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.cursor.position = Position(0, 0) // Reset cursor to start
+        buffer.override("Line1\nLine2\nLine3")
+
+        val rowsBefore = buffer.content.rows.size
+        val cursorLimitsBefore = buffer.cursor.positionLimits
+
+        buffer.insertEmptyLineAtBottom()
+
+        val rowsAfter = buffer.content.rows.size
+        val cursorLimitsAfter = buffer.cursor.positionLimits
+
+        // Should have added one row
+        assertEquals(rowsBefore + 1, rowsAfter)
+
+        // Cursor limits should be updated
+        assertEquals(Position(9, rowsAfter - 1), cursorLimitsAfter)
+
+        // Screen should still have correct number of lines
+        val screenContent = buffer.getScreenContentAsString()
+        val lines = screenContent.split("\n")
+        assertEquals(3, lines.size)
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+        }
+    }
+
+    @Test
+    fun `clearScreen should replace all visible screen rows with empty rows`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        val totalRowsBefore = buffer.content.rows.size
+
+        buffer.clearScreen()
+
+        val totalRowsAfter = buffer.content.rows.size
+
+        // Total rows should remain the same
+        assertEquals(totalRowsBefore, totalRowsAfter)
+
+        // Screen should be empty
+        val screenContent = buffer.getScreenContentAsString()
+        val lines = screenContent.split("\n")
+        assertEquals(3, lines.size)
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+            assertTrue(line.all { it == ' ' })
+        }
+
+        // Scrollback should still exist (content should still have the original rows)
+        assertTrue(buffer.content.rows.size >= 3)
+    }
+
+    @Test
+    fun `clearScreenAndScrollback should reset terminal to clean state`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.cursor.position = Position(0, 0) // Reset cursor
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+        buffer.currentCellAttributes = CellAttributes.DEFAULT.copy(foreground = Color(255, 0, 0))
+        buffer.cursor.position = Position(5, 2)
+
+        buffer.clearScreenAndScrollback()
+
+        // Should have only one empty row
+        assertEquals(1, buffer.content.rows.size)
+
+        // Screen should be empty
+        val screenContent = buffer.getScreenContentAsString()
+        val lines = screenContent.split("\n")
+        assertEquals(3, lines.size) // Screen height
+        lines.forEach { line ->
+            assertEquals(10, line.length)
+            assertTrue(line.all { it == ' ' })
+        }
+
+        // All content should be cleared
+        val allContent = buffer.getAllContentAsString()
+        val allLines = allContent.split("\n")
+        assertEquals(3, allLines.size) // Only screen content, no scrollback
+        allLines.forEach { line ->
+            assertEquals(10, line.length)
+            assertTrue(line.all { it == ' ' })
+        }
+
+        // Cursor should be reset to bottom-right
+        assertEquals(Position(9, 2), buffer.cursor.position)
+        assertEquals(Position(9, 0), buffer.cursor.positionLimits)
+
+        // Wrap pending should be cleared
+        assertFalse(buffer.wrapPending)
+    }
+
+    @Test
+    fun `clearScreenAndScrollback should work with empty buffer`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+
+        // Should not crash and should maintain clean state
+        buffer.clearScreenAndScrollback()
+
+        assertEquals(1, buffer.content.rows.size)
+        assertEquals(Position(9, 2), buffer.cursor.position)
+        assertEquals(Position(9, 0), buffer.cursor.positionLimits)
+        assertFalse(buffer.wrapPending)
     }
 }
