@@ -4,7 +4,8 @@ data class CellGrid(
     val rowWidth: Int,
     private val _rows: MutableList<CellRow> = mutableListOf(),
 ) {
-    val rows: List<CellRow> = _rows.toList()
+    val rows: List<CellRow>
+        get() = _rows
 
     fun addRow(atIndex: Int = _rows.size, style: CellStyle = CellStyle.DEFAULT) {
         _rows.add(atIndex, CellRow.ofEmptyCells(rowWidth, style))
