@@ -26,7 +26,14 @@ class TerminalBuffer(
         get() {
             val totalRows = content.rows.size
             val screenStart = maxOf(0, totalRows - screenDimensions.height)
-            return content.copy(_rows = content.rows.subList(screenStart, totalRows).toMutableList())
+            val screenRows = content.rows.subList(screenStart, totalRows).toMutableList()
+            
+            // Pad with empty rows if we don't have enough
+            while (screenRows.size < screenDimensions.height) {
+                screenRows.add(CellRow.ofEmptyCells(screenDimensions.width, CellStyle.DEFAULT))
+            }
+            
+            return CellGrid(rowWidth = screenDimensions.width, _rows = screenRows)
         }
 
     var wrapPending: Boolean = false
@@ -149,6 +156,74 @@ class TerminalBuffer(
             wrapPending = true
         } else {
             cursor.moveRight()
+        }
+    }
+
+    // Content Access Methods
+
+    /**
+     * Get the character at a specific position
+     * @param position The position to query
+     * @param fromScrollback If true, position is relative to scrollback; if false, relative to screen
+     * @return The character at the position, or null if out of bounds
+     */
+    fun getCharacterAt(position: Position, fromScrollback: Boolean = false): String? {
+        val grid = if (fromScrollback) scrollback else screen
+        return if (position.y in grid.rows.indices && position.x in 0 until screenDimensions.width) {
+            grid.rows[position.y].cells.getOrNull(position.x)?.grapheme ?: ""
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Get the cell style/attributes at a specific position
+     * @param position The position to query
+     * @param fromScrollback If true, position is relative to scrollback; if false, relative to screen
+     * @return The cell style at the position, or null if out of bounds
+     */
+    fun getAttributesAt(position: Position, fromScrollback: Boolean = false): CellStyle? {
+        val grid = if (fromScrollback) scrollback else screen
+        return if (position.y in grid.rows.indices && position.x in 0 until screenDimensions.width) {
+            grid.rows[position.y].cells.getOrNull(position.x)?.style
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Get a line as a string
+     * @param lineIndex The line index to get
+     * @param fromScrollback If true, lineIndex is relative to scrollback; if false, relative to screen
+     * @return The line as a string, or null if out of bounds
+     */
+    fun getLineAsString(lineIndex: Int, fromScrollback: Boolean = false): String? {
+        val grid = if (fromScrollback) scrollback else screen
+        return if (lineIndex in grid.rows.indices) {
+            grid.rows[lineIndex].cells.joinToString("") { it.grapheme }
+        } else {
+            null
+        }
+    }
+
+    /**
+     * Get the entire screen content as a string
+     * @return All screen content with newlines between rows
+     */
+    fun getScreenContentAsString(): String {
+        return screen.rows.joinToString("\n") { row ->
+            row.cells.joinToString("") { it.grapheme }
+        }
+    }
+
+    /**
+     * Get the entire screen + scrollback content as a string
+     * @return All content with newlines between rows, scrollback first then screen
+     */
+    fun getAllContentAsString(): String {
+        val allRows = scrollback.rows + screen.rows
+        return allRows.joinToString("\n") { row ->
+            row.cells.joinToString("") { it.grapheme }
         }
     }
 }
