@@ -1,4 +1,6 @@
-package eth.likespro.jetbrains.eth.likespro.terminal
+package eth.likespro.jetbrains.eth.likespro.terminal.cell
+
+import eth.likespro.jetbrains.eth.likespro.terminal.Color
 
 data class CellAttributes(
     val foreground: Color,

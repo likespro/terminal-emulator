@@ -1,4 +1,7 @@
-package eth.likespro.jetbrains.eth.likespro.terminal
+package eth.likespro.jetbrains.eth.likespro.terminal.cell
+
+import eth.likespro.jetbrains.eth.likespro.terminal.Cursor
+import eth.likespro.jetbrains.eth.likespro.terminal.Position
 
 data class CellGrid(
     val rowWidth: Int,

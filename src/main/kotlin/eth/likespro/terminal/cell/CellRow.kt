@@ -1,4 +1,4 @@
-package eth.likespro.jetbrains.eth.likespro.terminal
+package eth.likespro.jetbrains.eth.likespro.terminal.cell
 
 data class CellRow(
     private val _cells: MutableList<Cell>,

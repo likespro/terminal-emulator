@@ -1,5 +1,10 @@
 package eth.likespro.jetbrains.eth.likespro.terminal
 
+import eth.likespro.jetbrains.eth.likespro.terminal.cell.Cell
+import eth.likespro.jetbrains.eth.likespro.terminal.cell.CellAttributes
+import eth.likespro.jetbrains.eth.likespro.terminal.cell.CellGrid
+import eth.likespro.jetbrains.eth.likespro.terminal.cell.CellRow
+
 class TerminalBuffer(
     val screenDimensions: Dimensions,
     val scrollbackHeight: Int,

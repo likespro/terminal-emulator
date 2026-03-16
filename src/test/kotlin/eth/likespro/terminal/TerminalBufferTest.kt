@@ -1,5 +1,6 @@
 package eth.likespro.jetbrains.eth.likespro.terminal
 
+import eth.likespro.jetbrains.eth.likespro.terminal.cell.CellAttributes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

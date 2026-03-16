@@ -1,4 +1,4 @@
-package eth.likespro.jetbrains.eth.likespro.terminal
+package eth.likespro.jetbrains.eth.likespro.terminal.cell
 
 class Cell(
     val character: String,
