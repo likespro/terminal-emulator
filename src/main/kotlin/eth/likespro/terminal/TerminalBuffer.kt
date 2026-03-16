@@ -268,4 +268,42 @@ class TerminalBuffer(
         // Clear wrap pending
         wrapPending = false
     }
+
+    /**
+     * Fill a line with a specific character or empty cells
+     * @param lineIndex The line index to fill (relative to screen)
+     * @param character The character to fill with (default is space for empty)
+     * @param attributes The cell attributes/style to apply (default is current style)
+     */
+    fun fillLine(lineIndex: Int, character: String = " ", attributes: CellAttributes = currentCellAttributes) {
+        // Validate line index
+        if (lineIndex < 0 || lineIndex >= screenDimensions.height) {
+            return
+        }
+
+        // Calculate absolute row index in content buffer
+        val totalRows = content.rows.size
+        val screenStart = maxOf(0, totalRows - screenDimensions.height)
+        val absoluteRowIndex = screenStart + lineIndex
+
+        // Ensure the row exists
+        ensureRowExists(absoluteRowIndex)
+
+        // Fill the line with the specified character
+        val newRow = CellRow.ofEmptyCells(screenDimensions.width, attributes)
+        for (i in 0 until screenDimensions.width) {
+            newRow[i] = Cell(character, attributes, width = 1)
+        }
+
+        // Replace the row in content
+        content[absoluteRowIndex] = newRow
+    }
+
+    /**
+     * Fill a line with empty cells (spaces)
+     * @param lineIndex The line index to fill (relative to screen)
+     */
+    fun clearLine(lineIndex: Int) {
+        fillLine(lineIndex, " ", CellAttributes.DEFAULT)
+    }
 }

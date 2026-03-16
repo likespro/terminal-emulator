@@ -520,4 +520,137 @@ class TerminalBufferTest {
         assertEquals(Position(9, 0), buffer.cursor.positionLimits)
         assertFalse(buffer.wrapPending)
     }
+
+    // Line Fill Tests
+
+    @Test
+    fun `fillLine should fill a line with a specified character`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.override("Hello World")
+
+        // Fill line 0 with 'X'
+        buffer.fillLine(0, "X")
+
+        val line = buffer.getLineAsString(0)
+        assertEquals("XXXXXXXXXX", line)
+    }
+
+    @Test
+    fun `fillLine should fill with custom attributes`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        val customAttributes = CellAttributes.DEFAULT.copy(foreground = Color(255, 0, 0))
+        
+        buffer.fillLine(0, "A", customAttributes)
+
+        val line = buffer.getLineAsString(0)
+        assertEquals("AAAAAAAAAA", line)
+        
+        // Verify attributes are set
+        for (i in 0 until 10) {
+            assertEquals(customAttributes, buffer.getAttributesAt(Position(i, 0)))
+        }
+    }
+
+    @Test
+    fun `fillLine should work on any screen line`() {
+        val buffer = TerminalBuffer(Dimensions(10, 5), 5)
+        buffer.override("Line1\nLine2\nLine3\nLine4\nLine5")
+
+        // Fill line 2 (third line of screen)
+        buffer.fillLine(2, "*")
+
+        val line = buffer.getLineAsString(2)
+        assertEquals("**********", line)
+        
+        // Other lines should be unchanged
+        assertNotNull(buffer.getLineAsString(0))
+        assertNotNull(buffer.getLineAsString(1))
+        assertNotNull(buffer.getLineAsString(3))
+    }
+
+    @Test
+    fun `fillLine should not affect lines outside screen bounds`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.override("Hello World")
+
+        val originalContent = buffer.getAllContentAsString()
+
+        // Try to fill non-existent lines (should be ignored)
+        buffer.fillLine(-1, "X")
+        buffer.fillLine(3, "X")
+        buffer.fillLine(100, "X")
+
+        val resultContent = buffer.getAllContentAsString()
+        assertEquals(originalContent, resultContent)
+    }
+
+    @Test
+    fun `fillLine with empty string should clear the line`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.override("Hello")
+
+        // Fill with empty string
+        buffer.fillLine(0, "")
+
+        val line = buffer.getLineAsString(0)
+        assertEquals("", line)
+    }
+
+    @Test
+    fun `clearLine should fill line with spaces`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        buffer.override("TestContent")
+
+        // Clear line 0
+        buffer.clearLine(0)
+
+        val line = buffer.getLineAsString(0)
+        assertEquals("          ", line)
+    }
+
+    @Test
+    fun `clearLine should use default attributes`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        val customAttributes = CellAttributes.DEFAULT.copy(foreground = Color(255, 0, 0))
+        buffer.currentCellAttributes = customAttributes
+        buffer.override("Test")
+
+        // Clear line should reset attributes to DEFAULT
+        buffer.clearLine(0)
+
+        for (i in 0 until 10) {
+            val attrs = buffer.getAttributesAt(Position(i, 0))
+            assertEquals(CellAttributes.DEFAULT, attrs)
+        }
+    }
+
+    @Test
+    fun `fillLine should work with multi-character input (first char used)`() {
+        val buffer = TerminalBuffer(Dimensions(10, 3), 5)
+        
+        // Fill with multi-character string (should use the full string for each cell)
+        buffer.fillLine(0, "XX")
+
+        val line = buffer.getLineAsString(0)
+        assertEquals("XXXXXXXXXXXXXXXXXXXX", line) // 20 characters (10 cells x 2 chars per cell)
+    }
+
+    @Test
+    fun `fillLine should handle all screen heights`() {
+        val buffer = TerminalBuffer(Dimensions(5, 10), 5)
+        buffer.override("Content")
+
+        // Fill each line with a unique character
+        for (i in 0 until 10) {
+            buffer.fillLine(i, (('0' + i)).toString())
+        }
+
+        // Verify each line
+        for (i in 0 until 10) {
+            val expectedChar = (('0' + i)).toString()
+            val line = buffer.getLineAsString(i)
+            val expected = expectedChar.repeat(5)
+            assertEquals(expected, line, "Line $i should be filled with character '$expectedChar'")
+        }
+    }
 }
