@@ -3,7 +3,7 @@ package eth.likespro.jetbrains.eth.likespro.terminal
 data class CellRow(
     private val _cells: MutableList<Cell>,
     var wrapped: Boolean = false,
-    val wrapping: Boolean = false,
+    var wrapping: Boolean = false,
 ) {
     val cells: List<Cell>
         get() = _cells.toList()
