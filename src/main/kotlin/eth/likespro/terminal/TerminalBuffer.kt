@@ -88,6 +88,29 @@ class TerminalBuffer(
     }
 
     fun insert(text: String) {
-        TODO()
+        text.forEach { char ->
+            when (char) {
+                '\r' -> handleCarriageReturn()
+                '\n' -> handleLineFeed()
+                '\b' -> handleBackspace()
+                '\t' -> handleTab()
+                in '\u0000'..'\u001F' -> {} // Ignore other control characters
+                else -> insertPrintableCharacter(char)
+            }
+        }
+    }
+
+    private fun insertPrintableCharacter(char: Char) {
+        if(wrapPending) {
+            wrapToNextLine()
+        }
+
+        content[cursor.position.y].insertAt(cursor.position.x, Cell(char.toString(), currentCellStyle, width = 1))
+
+        if(cursor.position.x == screenDimensions.width - 1) {
+            wrapPending = true
+        } else {
+            cursor.moveRight()
+        }
     }
 }

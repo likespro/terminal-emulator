@@ -21,4 +21,11 @@ data class CellRow(
     operator fun set(index: Int, value: Cell) {
         _cells[index] = value
     }
+
+    fun insertAt(index: Int, value: Cell) {
+        if(index < _cells.size) {
+            _cells.add(index, value)
+            _cells.removeLast()
+        }
+    }
 }
